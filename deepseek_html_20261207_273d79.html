@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعت عقربه‌ای</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    font-family: Tahoma, sans-serif;
+    gap: 20px;
+  }
+  h1 {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 2px;
+    opacity: 0.85;
+  }
+  .clock {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f0f0f0 100%);
+    box-shadow:
+      0 0 0 12px #2a5298,
+      0 0 0 16px #1e3c72,
+      0 20px 40px rgba(0,0,0,0.4),
+      inset 0 0 20px rgba(0,0,0,0.1);
+  }
+  /* Tick marks */
+  .tick {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 12px;
+    background: #333;
+    border-radius: 2px;
+    transform-origin: 50% 150px; /* 300/2 */
+    transform: translate(-50%, -150px) rotate(var(--angle));
+  }
+  .tick.hour {
+    height: 18px;
+    width: 6px;
+    background: #1e3c72;
+  }
+  /* Numbers */
+  .number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1e3c72;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-110px) rotate(calc(-1 * var(--angle)));
+  }
+  /* Hands */
+  .hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 10px;
+    transform: translateX(-50%) rotate(0deg);
+    transition: transform 0.05s cubic-bezier(0.4, 2.5, 0.6, 1);
+    z-index: 10;
+  }
+  .hand.hour-hand {
+    width: 8px;
+    height: 80px;
+    background: linear-gradient(to top, #1e3c72, #2a5298);
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: 0 0 6px rgba(0,0,0,0.3);
+  }
+  .hand.minute-hand {
+    width: 6px;
+    height: 115px;
+    background: linear-gradient(to top, #2a5298, #4a6fa5);
+    border-radius: 6px 6px 3px 3px;
+    box-shadow: 0 0 6px rgba(0,0,0,0.3);
+  }
+  .hand.second-hand {
+    width: 2px;
+    height: 135px;
+    background: linear-gradient(to top, #e74c3c, #ff6b6b);
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(231, 76, 60, 0.6);
+    transition: transform 0.1s cubic-bezier(0.4, 2.5, 0.6, 1);
+  }
+  /* Center dot */
+  .center-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    background: #e74c3c;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+  }
+  .center-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  /* Digital time below */
+  .digital-time {
+    color: white;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    font-family: 'Courier New', monospace;
+    background: rgba(255,255,255,0.1);
+    padding: 8px 24px;
+    border-radius: 30px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .date {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+  <h1>🕐 ساعت عقربه‌ای</h1>
+  <div class="clock" id="clock">
+    <div class="center-dot"></div>
+  </div>
+  <div class="digital-time" id="digitalTime">--:--:--</div>
+  <div class="date" id="date"></div>
+
+<script>
+  const clock = document.getElementById('clock');
+  const digitalTime = document.getElementById('digitalTime');
+  const dateEl = document.getElementById('date');
+
+  // Build clock face: tick marks and numbers
+  function buildClockFace() {
+    // 60 minute ticks
+    for (let i = 0; i < 60; i++) {
+      const tick = document.createElement('div');
+      tick.className = 'tick' + (i % 5 === 0 ? ' hour' : '');
+      tick.style.setProperty('--angle', (i * 6) + 'deg');
+      clock.appendChild(tick);
+    }
+    // Numbers 1-12
+    for (let i = 1; i <= 12; i++) {
+      const num = document.createElement('div');
+      num.className = 'number';
+      num.textContent = i;
+      num.style.setProperty('--angle', (i * 30) + 'deg');
+      clock.appendChild(num);
+    }
+  }
+
+  // Create hands
+  const hourHand = document.createElement('div');
+  hourHand.className = 'hand hour-hand';
+  const minuteHand = document.createElement('div');
+  minuteHand.className = 'hand minute-hand';
+  const secondHand = document.createElement('div');
+  secondHand.className = 'hand second-hand';
+  clock.appendChild(hourHand);
+  clock.appendChild(minuteHand);
+  clock.appendChild(secondHand);
+
+  // Persian date formatting
+  function formatPersianDate(d) {
+    try {
+      return d.toLocaleDateString('fa-IR', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    } catch (e) {
+      return d.toDateString();
+    }
+  }
+
+  let lastSecond = -1;
+
+  function updateClock() {
+    const now = new Date();
+    const hours = now.getHours() % 12;
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+    const ms = now.getMilliseconds();
+
+    // Smooth second hand (include milliseconds for fluid motion)
+    const secondAngle = (seconds + ms / 1000) * 6;
+    const minuteAngle = (minutes + seconds / 60) * 6;
+    const hourAngle = (hours + minutes / 60) * 30;
+
+    secondHand.style.transform = `translateX(-50%) rotate(${secondAngle}deg)`;
+    minuteHand.style.transform = `translateX(-50%) rotate(${minuteAngle}deg)`;
+    hourHand.style.transform = `translateX(-50%) rotate(${hourAngle}deg)`;
+
+    // Update digital display only when second changes (avoid flicker)
+    if (seconds !== lastSecond) {
+      lastSecond = seconds;
+      const pad = n => String(n).padStart(2, '0');
+      digitalTime.textContent = `${pad(now.getHours())}:${pad(minutes)}:${pad(seconds)}`;
+      dateEl.textContent = formatPersianDate(now);
+    }
+
+    requestAnimationFrame(updateClock);
+  }
+
+  buildClockFace();
+  updateClock();
+</script>
+</body>
+</html>
