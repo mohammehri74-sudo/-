@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ABC Fun Learning</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap');
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Baloo 2', 'Segoe UI', Roboto, sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #ffeaa7 0%, #fab1a0 30%, #a29bfe 70%, #74b9ff 100%);
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 920px;
+    width: 100%;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    border-radius: 36px;
+    box-shadow: 0 25px 60px rgba(80, 40, 120, 0.25);
+    padding: 22px 20px 28px;
+    border: 4px solid white;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    color: #6c5ce7;
+    margin: 0 0 4px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-shadow: 2px 2px 0 #dfe6ff;
+  }
+  .sub {
+    text-align: center;
+    color: #8a7fb8;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .case-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .case-btn {
+    padding: 10px 26px;
+    border-radius: 40px;
+    border: 3px solid #a29bfe;
+    background: white;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #6c5ce7;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: 'Baloo 2', sans-serif;
+  }
+  .case-btn.active {
+    background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+    border-color: #6c5ce7;
+    color: white;
+    box-shadow: 0 5px 0 #4834b8;
+    transform: translateY(-2px);
+  }
+  .case-btn:active { transform: translateY(3px); box-shadow: none; }
+
+  .letter-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #fff9e6, #ffeef8);
+    border-radius: 28px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    border: 3px dashed #ffb8d9;
+    position: relative;
+  }
+  .letter-big {
+    font-size: 6.5rem;
+    font-weight: 800;
+    line-height: 1;
+    width: 150px;
+    text-align: center;
+    font-family: 'Baloo 2', sans-serif;
+    background: linear-gradient(135deg, #fd79a8, #6c5ce7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(3px 4px 0 rgba(108,92,231,0.15));
+  }
+  .word-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .word-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 22px;
+    background: white;
+    box-shadow: 0 6px 0 rgba(108,92,231,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    overflow: hidden;
+    border: 3px solid #ffeaa7;
+  }
+  .word-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .word-label {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #6c5ce7;
+  }
+  .speak-btn {
+    background: linear-gradient(135deg, #55efc4, #00b894);
+    border: none;
+    color: white;
+    font-size: 1.8rem;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #009874;
+    transition: all 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .speak-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #009874; }
+  .speak-btn.playing { animation: pulse 0.6s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+  .nav-letters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    margin: 10px 0 16px;
+  }
+  .nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: 3px solid #dfe6ff;
+    background: white;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #6c5ce7;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Baloo 2', sans-serif;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, #fd79a8, #e84393);
+    color: white;
+    border-color: #e84393;
+    box-shadow: 0 4px 0 #b0286f;
+    transform: translateY(-2px) scale(1.05);
+  }
+  .nav-btn:active { transform: translateY(2px); box-shadow: none; }
+
+  .writing-section {
+    background: linear-gradient(135deg, #e8f8ff, #f3e8ff);
+    border-radius: 28px;
+    padding: 16px;
+    border: 3px solid #b8e0ff;
+  }
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    aspect-ratio: 4 / 3;
+  }
+  /* Two stacked canvases: guide layer (below) and drawing layer (above) */
+  #guideCanvas, #drawCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border-radius: 20px;
+    display: block;
+  }
+  #guideCanvas {
+    background: white;
+    box-shadow: inset 0 0 0 3px #dfe6ff, 0 6px 0 rgba(108,92,231,0.12);
+    pointer-events: none;
+  }
+  #drawCanvas {
+    background: transparent;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .canvas-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    background: white;
+    border: 3px solid #a29bfe;
+    padding: 11px 26px;
+    border-radius: 40px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #6c5ce7;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    box-shadow: 0 5px 0 #dfe6ff;
+    font-family: 'Baloo 2', sans-serif;
+  }
+  .ctrl-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #dfe6ff; }
+  .ctrl-btn.primary {
+    background: linear-gradient(135deg, #55efc4, #00b894);
+    border-color: #00b894;
+    color: white;
+    box-shadow: 0 5px 0 #009874;
+  }
+  .ctrl-btn.primary:active { box-shadow: 0 1px 0 #009874; }
+  .ctrl-btn.hint-btn {
+    background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+    border-color: #fdcb6e;
+    color: #8a6d00;
+    box-shadow: 0 5px 0 #d4a017;
+  }
+  .ctrl-btn.hint-btn:active { box-shadow: 0 1px 0 #d4a017; }
+  .ctrl-btn.hint-btn.off {
+    background: #f5f5f5;
+    border-color: #ccc;
+    color: #999;
+    box-shadow: 0 5px 0 #ddd;
+  }
+
+  .result {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    min-height: 30px;
+    transition: all 0.3s;
+  }
+  .result.good { color: #00b894; animation: pop 0.4s ease; }
+  .result.ok { color: #e17055; }
+  .result.bad { color: #e84393; }
+  @keyframes pop {
+    0% { transform: scale(0.7); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  .hint {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #a29bfe;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  .confetti {
+    position: fixed;
+    width: 10px; height: 10px;
+    pointer-events: none;
+    z-index: 9999;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🌟 ABC Fun Learning 🌟</h1>
+  <div class="sub">Tap a letter, listen, then trace it below!</div>
+
+  <div class="case-toggle">
+    <button class="case-btn active" id="caseUpper">ABC</button>
+    <button class="case-btn" id="caseLower">abc</button>
+  </div>
+
+  <div class="letter-card">
+    <div class="letter-big" id="currentLetter">A</div>
+    <div class="word-visual">
+      <div class="word-image" id="wordImage">🍎</div>
+      <div class="word-label" id="wordLabel">Apple</div>
+    </div>
+    <button class="speak-btn" id="speakBtn" aria-label="Pronounce">🔊</button>
+  </div>
+
+  <div class="nav-letters" id="navLetters"></div>
+
+  <div class="writing-section">
+    <div class="canvas-wrapper">
+      <!-- Guide canvas sits below and shows the letter outline -->
+      <canvas id="guideCanvas"></canvas>
+      <!-- Drawing canvas sits above and receives pointer events -->
+      <canvas id="drawCanvas"></canvas>
+    </div>
+    <div class="canvas-controls">
+      <button class="ctrl-btn hint-btn" id="hintBtn">💡 Hint</button>
+      <button class="ctrl-btn" id="clearBtn">🧹 Clear</button>
+      <button class="ctrl-btn primary" id="checkBtn">✓ Check</button>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="hint">✍️ Use finger, stylus or mouse to write</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const letters = [
+    { upper: 'A', lower: 'a', word: 'Apple', emoji: '🍎' },
+    { upper: 'B', lower: 'b', word: 'Ball', emoji: '⚽' },
+    { upper: 'C', lower: 'c', word: 'Cat', emoji: '🐱' },
+    { upper: 'D', lower: 'd', word: 'Dog', emoji: '🐶' },
+    { upper: 'E', lower: 'e', word: 'Egg', emoji: '🥚' },
+    { upper: 'F', lower: 'f', word: 'Fish', emoji: '🐟' },
+    { upper: 'G', lower: 'g', word: 'Grapes', emoji: '🍇' },
+    { upper: 'H', lower: 'h', word: 'Hat', emoji: '🎩' },
+    { upper: 'I', lower: 'i', word: 'Ice Cream', emoji: '🍦' },
+    { upper: 'J', lower: 'j', word: 'Juice', emoji: '🧃' },
+    { upper: 'K', lower: 'k', word: 'Key', emoji: '🔑' },
+    { upper: 'L', lower: 'l', word: 'Lion', emoji: '🦁' },
+    { upper: 'M', lower: 'm', word: 'Moon', emoji: '🌙' },
+    { upper: 'N', lower: 'n', word: 'Nest', emoji: '🪹' },
+    { upper: 'O', lower: 'o', word: 'Orange', emoji: '🍊' },
+    { upper: 'P', lower: 'p', word: 'Panda', emoji: '🐼' },
+    { upper: 'Q', lower: 'q', word: 'Queen', emoji: '👑' },
+    { upper: 'R', lower: 'r', word: 'Rainbow', emoji: '🌈' },
+    { upper: 'S', lower: 's', word: 'Sun', emoji: '☀️' },
+    { upper: 'T', lower: 't', word: 'Tree', emoji: '🌳' },
+    { upper: 'U', lower: 'u', word: 'Umbrella', emoji: '☂️' },
+    { upper: 'V', lower: 'v', word: 'Violin', emoji: '🎻' },
+    { upper: 'W', lower: 'w', word: 'Watermelon', emoji: '🍉' },
+    { upper: 'X', lower: 'x', word: 'Xylophone', emoji: '🎼' },
+    { upper: 'Y', lower: 'y', word: 'Yacht', emoji: '⛵' },
+    { upper: 'Z', lower: 'z', word: 'Zebra', emoji: '🦓' },
+  ];
+
+  let currentIndex = 0;
+  let isUpper = true;
+  let guideVisible = true;
+
+  const currentLetterEl = document.getElementById('currentLetter');
+  const speakBtn = document.getElementById('speakBtn');
+  const navContainer = document.getElementById('navLetters');
+  const drawCanvas = document.getElementById('drawCanvas');
+  const guideCanvas = document.getElementById('guideCanvas');
+  const clearBtn = document.getElementById('clearBtn');
+  const checkBtn = document.getElementById('checkBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const resultEl = document.getElementById('result');
+  const wordImage = document.getElementById('wordImage');
+  const wordLabel = document.getElementById('wordLabel');
+  const caseUpperBtn = document.getElementById('caseUpper');
+  const caseLowerBtn = document.getElementById('caseLower');
+
+  const ctx = drawCanvas.getContext('2d');
+  const guideCtx = guideCanvas.getContext('2d');
+
+  function getDisplayLetter() {
+    return isUpper ? letters[currentIndex].upper : letters[currentIndex].lower;
+  }
+
+  // ---------- Speech: no pause between letter and word ----------
+  // We chain two utterances with onend so there is no long "period" pause,
+  // and we set rate so letter and word flow naturally.
+  let speakQueue = [];
+  let speaking = false;
+
+  function initVoices() { /* triggers voice loading */ }
+  if (window.speechSynthesis) {
+    initVoices();
+    window.speechSynthesis.onvoiceschanged = initVoices;
+  }
+
+  function pickVoice() {
+    if (!window.speechSynthesis) return null;
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = ['Samantha','Google US English','Microsoft Aria','Microsoft Zira','Karen','Daniel','Moira'];
+    for (const n of preferred) {
+      const v = voices.find(v => v.name.includes(n));
+      if (v) return v;
+    }
+    return voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en')) || null;
+  }
+
+  function speakLetter() {
+    if (!window.speechSynthesis) return;
+    // Cancel any current speech and reset queue
+    window.speechSynthesis.cancel();
+    speakQueue = [];
+    speaking = false;
+
+    const data = letters[currentIndex];
+    const letter = getDisplayLetter();
+    const voice = pickVoice();
+
+    // Utterance 1: the letter alone, spoken clearly
+    const u1 = new SpeechSynthesisUtterance(letter);
+    u1.lang = 'en-US';
+    u1.rate = 0.85;
+    u1.pitch = 1.15;
+    if (voice) u1.voice = voice;
+
+    // Utterance 2: the example word, with a tiny leading space so the engine
+    // doesn't add a full-sentence pause. We chain it via onend of u1.
+    const u2 = new SpeechSynthesisUtterance(' ' + data.word);
+    u2.lang = 'en-US';
+    u2.rate = 0.85;
+    u2.pitch = 1.15;
+    if (voice) u2.voice = voice;
+
+    speakBtn.classList.add('playing');
+
+    u1.onend = () => {
+      // Immediately start the word; no long pause because we don't use punctuation
+      // and we start it in the same speechSynthesis session.
+      window.speechSynthesis.speak(u2);
+    };
+    u2.onend = () => speakBtn.classList.remove('playing');
+    u1.onerror = () => { speakBtn.classList.remove('playing'); };
+    u2.onerror = () => { speakBtn.classList.remove('playing'); };
+
+    window.speechSynthesis.speak(u1);
+  }
+
+  // ---------- Canvas setup ----------
+  function resizeCanvases() {
+    const wrapper = drawCanvas.parentElement;
+    const rect = wrapper.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    [drawCanvas, guideCanvas].forEach(c => {
+      c.width = rect.width * dpr;
+      c.height = rect.height * dpr;
+    });
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    guideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.lineWidth = 18;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#6c5ce7';
+    ctx.fillStyle = '#6c5ce7';
+
+    drawGuideLetter();
+  }
+
+  function drawGuideLetter() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = guideCanvas.width / dpr;
+    const h = guideCanvas.height / dpr;
+    guideCtx.clearRect(0, 0, w, h);
+    if (!guideVisible) return;
+
+    const letter = getDisplayLetter();
+    guideCtx.save();
+    guideCtx.font = `800 ${Math.min(w, h) * 0.72}px 'Baloo 2', 'Segoe UI', Arial, sans-serif`;
+    guideCtx.textAlign = 'center';
+    guideCtx.textBaseline = 'middle';
+    guideCtx.fillStyle = '#f0eeff';
+    guideCtx.fillText(letter, w / 2, h / 2 + h * 0.04);
+    guideCtx.restore();
+  }
+
+  function clearDrawCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    ctx.clearRect(0, 0, drawCanvas.width / dpr, drawCanvas.height / dpr);
+    resultEl.textContent = '';
+    resultEl.className = 'result';
+  }
+
+  function clearAll() {
+    clearDrawCanvas();
+    drawGuideLetter();
+  }
+
+  // ---------- Drawing (only on drawCanvas) ----------
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+
+  function getCoords(e) {
+    const rect = drawCanvas.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    let y = e.clientY - rect.top;
+    x = Math.max(0, Math.min(x, rect.width));
+    y = Math.max(0, Math.min(y, rect.height));
+    return { x, y };
+  }
+
+  function startDrawing(e) {
+    e.preventDefault();
+    isDrawing = true;
+    const { x, y } = getCoords(e);
+    lastX = x; lastY = y;
+    ctx.beginPath();
+    ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    drawCanvas.setPointerCapture(e.pointerId);
+  }
+  function draw(e) {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const { x, y } = getCoords(e);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    lastX = x; lastY = y;
+  }
+  function stopDrawing(e) {
+    if (isDrawing) {
+      e.preventDefault();
+      isDrawing = false;
+      if (drawCanvas.hasPointerCapture(e.pointerId)) drawCanvas.releasePointerCapture(e.pointerId);
+    }
+  }
+
+  drawCanvas.addEventListener('pointerdown', startDrawing);
+  drawCanvas.addEventListener('pointermove', draw);
+  drawCanvas.addEventListener('pointerup', stopDrawing);
+  drawCanvas.addEventListener('pointercancel', stopDrawing);
+  drawCanvas.addEventListener('pointerleave', stopDrawing);
+  drawCanvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  // ---------- Writing test ----------
+  const SIZE = 160;
+  const refCanvas = document.createElement('canvas');
+  refCanvas.width = SIZE; refCanvas.height = SIZE;
+  const refCtx = refCanvas.getContext('2d');
+
+  const userCanvas = document.createElement('canvas');
+  userCanvas.width = SIZE; userCanvas.height = SIZE;
+  const userCtx = userCanvas.getContext('2d');
+
+  function renderLetterToCtx(letter, targetCtx, isLowercase) {
+    targetCtx.clearRect(0, 0, SIZE, SIZE);
+    const temp = document.createElement('canvas');
+    temp.width = SIZE; temp.height = SIZE;
+    const tctx = temp.getContext('2d');
+    tctx.fillStyle = '#000';
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    const fontSize = isLowercase ? SIZE * 0.62 : SIZE * 0.8;
+    tctx.font = `800 ${fontSize}px 'Baloo 2', 'Arial', sans-serif`;
+    const offsets = [[0,0],[-2,0],[2,0],[0,-2],[0,2],[-1,-1],[1,1],[-1,1],[1,-1]];
+    offsets.forEach(([ox, oy]) => tctx.fillText(letter, SIZE/2 + ox, SIZE/2 + oy));
+    targetCtx.drawImage(temp, 0, 0);
+  }
+
+  function getInkBounds(sourceCanvas) {
+    const w = sourceCanvas.width, h = sourceCanvas.height;
+    const data = sourceCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const alpha = data[(y * w + x) * 4 + 3];
+        if (alpha > 40) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return { minX, minY, maxX, maxY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }
+
+  function normalizeUserInk() {
+    userCtx.clearRect(0, 0, SIZE, SIZE);
+    const bounds = getInkBounds(drawCanvas);
+    if (!bounds) return false;
+
+    const srcW = drawCanvas.width, srcH = drawCanvas.height;
+    const srcData = drawCanvas.getContext('2d').getImageData(0, 0, srcW, srcH).data;
+
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = srcW; maskCanvas.height = srcH;
+    const maskCtx = maskCanvas.getContext('2d');
+    const maskImage = maskCtx.createImageData(srcW, srcH);
+    for (let i = 0; i < srcData.length; i += 4) {
+      const r = srcData[i], g = srcData[i+1], b = srcData[i+2], a = srcData[i+3];
+      const lum = 0.299*r + 0.587*g + 0.114*b;
+      // Draw canvas is transparent except user ink, so alpha is the main signal.
+      if (a > 60 && lum < 160) {
+        maskImage.data[i] = 0;
+        maskImage.data[i+1] = 0;
+        maskImage.data[i+2] = 0;
+        maskImage.data[i+3] = 255;
+      } else {
+        maskImage.data[i+3] = 0;
+      }
+    }
+    maskCtx.putImageData(maskImage, 0, 0);
+
+    const cropX = bounds.minX, cropY = bounds.minY;
+    const cropW = bounds.w, cropH = bounds.h;
+    if (cropW < 2 || cropH < 2) return false;
+
+    const margin = SIZE * 0.12;
+    const avail = SIZE - margin * 2;
+    const scale = Math.min(avail / cropW, avail / cropH);
+    const drawW = cropW * scale, drawH = cropH * scale;
+    const dx = (SIZE - drawW) / 2, dy = (SIZE - drawH) / 2;
+
+    userCtx.drawImage(maskCanvas, cropX, cropY, cropW, cropH, dx, dy, drawW, drawH);
+    return true;
+  }
+
+  function compareWithLetter(letter, isLowercase) {
+    renderLetterToCtx(letter, refCtx, isLowercase);
+    const refData = refCtx.getImageData(0, 0, SIZE, SIZE).data;
+    const userData = userCtx.getImageData(0, 0, SIZE, SIZE).data;
+
+    let refPixels = 0, userPixels = 0, overlap = 0;
+    for (let i = 0; i < refData.length; i += 4) {
+      const rA = refData[i+3] > 60;
+      const uA = userData[i+3] > 60;
+      if (rA) refPixels++;
+      if (uA) userPixels++;
+      if (rA && uA) overlap++;
+    }
+    if (refPixels === 0 || userPixels === 0) return 0;
+
+    const union = refPixels + userPixels - overlap;
+    const jaccard = overlap / union;
+    const coverage = overlap / refPixels;
+    const precision = overlap / userPixels;
+    const f1 = (2 * coverage * precision) / (coverage + precision || 1);
+    return Math.min(1, (jaccard * 0.55 + f1 * 0.45) * 1.35);
+  }
+
+  function findBestMatch() {
+    let best = { letter: null, score: -1, index: -1, isLower: !isUpper };
+    letters.forEach((data, idx) => {
+      const upperScore = compareWithLetter(data.upper, false);
+      const lowerScore = compareWithLetter(data.lower, true);
+      const bias = isUpper ? { upper: 0.02, lower: 0 } : { upper: 0, lower: 0.02 };
+      if (upperScore + bias.upper > best.score) {
+        best = { letter: data.upper, score: upperScore + bias.upper, index: idx, isLower: false };
+      }
+      if (lowerScore + bias.lower > best.score) {
+        best = { letter: data.lower, score: lowerScore + bias.lower, index: idx, isLower: true };
+      }
+    });
+    return best;
+  }
+
+  function celebrate() {
+    const colors = ['#fd79a8', '#6c5ce7', '#00b894', '#fdcb6e', '#74b9ff', '#e17055'];
+    for (let i = 0; i < 40; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-20px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(el);
+      const duration = 1200 + Math.random() * 1200;
+      const drift = (Math.random() - 0.5) * 200;
+      el.animate([
+        { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${drift}px, ${window.innerHeight + 40}px) rotate(${Math.random()*720}deg)`, opacity: 0 }
+      ], { duration, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' });
+      setTimeout(() => el.remove(), duration);
+    }
+  }
+
+  function checkWriting() {
+    if (!normalizeUserInk()) {
+      resultEl.textContent = '✏️ Please write something first!';
+      resultEl.className = 'result bad';
+      return;
+    }
+
+    const targetLetter = getDisplayLetter();
+    const isLower = !isUpper;
+    const targetScore = compareWithLetter(targetLetter, isLower);
+    const bestMatch = findBestMatch();
+
+    const goodThreshold = isLower ? 0.55 : 0.6;
+    const okThreshold = isLower ? 0.38 : 0.42;
+
+    if (targetScore >= goodThreshold) {
+      resultEl.textContent = `🌟 Perfect! You wrote “${targetLetter}”! (${Math.round(targetScore*100)}%)`;
+      resultEl.className = 'result good';
+      celebrate();
+      speakLetter();
+    } else if (targetScore >= okThreshold) {
+      resultEl.textContent = `👍 Close! Make your “${targetLetter}” clearer. (${Math.round(targetScore*100)}%)`;
+      resultEl.className = 'result ok';
+    } else {
+      if (bestMatch.score >= 0.5 && bestMatch.index !== currentIndex) {
+        resultEl.textContent = `❌ You wrote “${bestMatch.letter}”, but we need “${targetLetter}”. Try again!`;
+      } else {
+        resultEl.textContent = `❌ Not quite. Try writing “${targetLetter}” again.`;
+      }
+      resultEl.className = 'result bad';
+    }
+  }
+
+  // ---------- UI updates ----------
+  function updateLetter(index) {
+    currentIndex = index;
+    const data = letters[index];
+    currentLetterEl.textContent = getDisplayLetter();
+    wordImage.textContent = data.emoji;
+    wordLabel.textContent = data.word;
+    document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i === index);
+    });
+    clearAll();
+  }
+
+  function updateCase(upper) {
+    isUpper = upper;
+    caseUpperBtn.classList.toggle('active', upper);
+    caseLowerBtn.classList.toggle('active', !upper);
+    document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+      btn.textContent = upper ? letters[i].upper : letters[i].lower;
+    });
+    updateLetter(currentIndex);
+  }
+
+  function buildNav() {
+    navContainer.innerHTML = '';
+    letters.forEach((data, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-btn' + (idx === currentIndex ? ' active' : '');
+      btn.textContent = isUpper ? data.upper : data.lower;
+      btn.addEventListener('click', () => {
+        updateLetter(idx);
+        speakLetter();
+      });
+      navContainer.appendChild(btn);
+    });
+  }
+
+  // ---------- Bind ----------
+  speakBtn.addEventListener('click', speakLetter);
+  clearBtn.addEventListener('click', clearAll);
+
+  // Hint toggle: only toggles the guide layer; user's drawing on drawCanvas stays intact.
+  hintBtn.addEventListener('click', () => {
+    guideVisible = !guideVisible;
+    hintBtn.classList.toggle('off', !guideVisible);
+    hintBtn.textContent = guideVisible ? '💡 Hint' : '💡 Hint Off';
+    drawGuideLetter();
+  });
+
+  checkBtn.addEventListener('click', checkWriting);
+  caseUpperBtn.addEventListener('click', () => updateCase(true));
+  caseLowerBtn.addEventListener('click', () => updateCase(false));
+
+  window.addEventListener('resize', () => {
+    clearTimeout(window._rt);
+    window._rt = setTimeout(() => resizeCanvases(), 150);
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => resizeCanvases(), 200);
+  });
+
+  function init() {
+    buildNav();
+    updateLetter(0);
+    setTimeout(() => resizeCanvases(), 50);
+  }
+  init();
+
+  if (!window.speechSynthesis) {
+    speakBtn.disabled = true;
+    speakBtn.style.opacity = '0.5';
+  }
+})();
+</script>
+</body>
+</html>
